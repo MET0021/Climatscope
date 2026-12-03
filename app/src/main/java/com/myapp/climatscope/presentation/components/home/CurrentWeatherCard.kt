@@ -8,10 +8,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import com.myapp.climatscope.R
 import com.myapp.climatscope.domain.entities.Weather
 import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
+import com.myapp.climatscope.presentation.theme.DarkPreview
+import com.myapp.climatscope.presentation.theme.LargeFontPreview
+import com.myapp.climatscope.presentation.theme.LightPreview
 import com.myapp.climatscope.presentation.theme.Corners
 import com.myapp.climatscope.presentation.theme.Spacing
 import androidx.compose.material.icons.filled.*
@@ -90,7 +92,9 @@ fun CurrentWeatherCard(
     }
 }
 
-@Preview(showBackground = true)
+@LightPreview
+@DarkPreview
+@LargeFontPreview
 @Composable
 private fun CurrentWeatherCardPreview() {
     ClimatScopeTheme {

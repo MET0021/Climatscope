@@ -11,11 +11,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.material3.Icon
 import com.myapp.climatscope.R
 import com.myapp.climatscope.domain.entities.Weather
 import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
+import com.myapp.climatscope.presentation.theme.DarkPreview
+import com.myapp.climatscope.presentation.theme.LargeFontPreview
+import com.myapp.climatscope.presentation.theme.LightPreview
 import com.myapp.climatscope.presentation.theme.Corners
 import com.myapp.climatscope.presentation.theme.Spacing
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,7 +85,8 @@ private fun MetricCard(
     }
 }
 
-@Preview(showBackground = true)
+@LightPreview
+@DarkPreview
 @Composable
 private fun WeatherMetricsRowPreview() {
     ClimatScopeTheme {

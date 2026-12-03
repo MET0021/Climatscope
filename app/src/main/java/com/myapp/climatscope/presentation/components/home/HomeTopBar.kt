@@ -10,9 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import com.myapp.climatscope.R
 import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
+import com.myapp.climatscope.presentation.theme.DarkPreview
+import com.myapp.climatscope.presentation.theme.LargeFontPreview
+import com.myapp.climatscope.presentation.theme.LightPreview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,7 +51,8 @@ fun HomeTopBar(
     )
 }
 
-@Preview(showBackground = true)
+@LightPreview
+@DarkPreview
 @Composable
 private fun HomeTopBarPreview() {
     ClimatScopeTheme { HomeTopBar(onLocationClick = {}, onCitiesClick = {}) }

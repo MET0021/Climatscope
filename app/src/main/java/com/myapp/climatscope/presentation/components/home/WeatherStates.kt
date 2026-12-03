@@ -18,11 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.dp
 import com.myapp.climatscope.R
 import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
+import com.myapp.climatscope.presentation.theme.DarkPreview
+import com.myapp.climatscope.presentation.theme.LargeFontPreview
+import com.myapp.climatscope.presentation.theme.LightPreview
 import com.myapp.climatscope.presentation.theme.Corners
 import com.myapp.climatscope.presentation.theme.Spacing
 
@@ -185,10 +187,34 @@ fun NoCitySelected(modifier: Modifier = Modifier) {
     }
 }
 
-@Preview(showBackground = true)
+@LightPreview
+@DarkPreview
+@LargeFontPreview
 @Composable
 private fun WeatherErrorPreview() {
     ClimatScopeTheme {
         WeatherError(message = "Impossible de charger les données.", onRetry = {}, modifier = Modifier.padding(16.dp))
     }
+}
+
+@LightPreview
+@DarkPreview
+@Composable
+private fun WeatherLoadingPreview() {
+    ClimatScopeTheme { WeatherLoading(modifier = Modifier.padding(16.dp)) }
+}
+
+@LightPreview
+@DarkPreview
+@Composable
+private fun LocationDeniedPreview() {
+    ClimatScopeTheme {
+        LocationDenied(onAllowLocation = {}, onChooseCity = {}, modifier = Modifier.padding(16.dp))
+    }
+}
+
+@LightPreview
+@Composable
+private fun NoCitySelectedPreview() {
+    ClimatScopeTheme { NoCitySelected(modifier = Modifier.padding(16.dp)) }
 }

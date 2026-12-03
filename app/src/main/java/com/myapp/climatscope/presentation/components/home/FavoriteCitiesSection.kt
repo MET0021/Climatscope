@@ -12,11 +12,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.myapp.climatscope.R
 import com.myapp.climatscope.domain.entities.City
 import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
+import com.myapp.climatscope.presentation.theme.DarkPreview
+import com.myapp.climatscope.presentation.theme.LargeFontPreview
+import com.myapp.climatscope.presentation.theme.LightPreview
 import com.myapp.climatscope.presentation.theme.Corners
 import com.myapp.climatscope.presentation.theme.Spacing
 import androidx.compose.material3.Icon
@@ -96,7 +98,8 @@ private fun CityChip(city: City, onClick: () -> Unit) {
     }
 }
 
-@Preview(showBackground = true)
+@LightPreview
+@DarkPreview
 @Composable
 private fun FavoriteCitiesSectionPreview() {
     ClimatScopeTheme {
