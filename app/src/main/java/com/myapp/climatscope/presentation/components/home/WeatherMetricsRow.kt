@@ -21,6 +21,7 @@ import com.myapp.climatscope.presentation.theme.Spacing
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import com.myapp.climatscope.presentation.theme.metersPerSecondToKmh
 
 @Composable
 fun WeatherMetricsRow(weather: Weather, modifier: Modifier = Modifier) {
@@ -30,19 +31,19 @@ fun WeatherMetricsRow(weather: Weather, modifier: Modifier = Modifier) {
     ) {
         MetricCard(
             title = stringResource(R.string.weather_humidity),
-            value = "${weather.humidity}%",
+            value = stringResource(R.string.weather_humidity_value, weather.humidity),
             icon = Icons.Default.Opacity,
             modifier = Modifier.weight(1f)
         )
         MetricCard(
             title = stringResource(R.string.weather_pressure),
-            value = "${weather.pressure} hPa",
+            value = stringResource(R.string.weather_pressure_value, weather.pressure),
             icon = Icons.Default.BarChart,
             modifier = Modifier.weight(1f)
         )
         MetricCard(
             title = stringResource(R.string.weather_wind),
-            value = "${weather.windSpeed.toInt()} km/h",
+            value = stringResource(R.string.weather_wind_value, metersPerSecondToKmh(weather.windSpeed)),
             icon = Icons.Default.Air,
             modifier = Modifier.weight(1f)
         )

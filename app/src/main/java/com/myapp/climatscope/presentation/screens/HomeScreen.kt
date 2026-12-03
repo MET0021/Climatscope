@@ -25,6 +25,8 @@ import com.myapp.climatscope.presentation.viewmodels.CityViewModel
 import com.myapp.climatscope.presentation.viewmodels.WeatherUiState
 import com.myapp.climatscope.presentation.viewmodels.WeatherViewModel
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.isSystemInDarkTheme
+import com.myapp.climatscope.presentation.theme.moodFromIconUrl
 
 /** Ville affichée quand la géolocalisation n'est pas disponible. */
 private const val FALLBACK_CITY = "Paris"
@@ -75,15 +77,17 @@ fun HomeScreen(
         }
     }
 
+    val accent = (weatherUiState as? WeatherUiState.Success)
+        ?.let { moodFromIconUrl(it.weather.iconUrl).accent }
+        ?: MaterialTheme.colorScheme.primary
+    val accentAlpha = if (isSystemInDarkTheme()) 0.3f else 0.16f
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                        MaterialTheme.colorScheme.background
-                    )
+                    colors = listOf(accent.copy(alpha = accentAlpha), MaterialTheme.colorScheme.background)
                 )
             )
     ) {

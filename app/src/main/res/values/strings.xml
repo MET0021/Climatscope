@@ -42,6 +42,10 @@
     <!-- Météo -->
     <string name="weather_loading">Chargement de la météo…</string>
     <string name="weather_details">Détails</string>
+    <string name="weather_min_max">Min %1$d° · Max %2$d°</string>
+    <string name="weather_humidity_value">%1$d %%</string>
+    <string name="weather_pressure_value">%1$d hPa</string>
+    <string name="weather_wind_value">%1$d km/h</string>
     <string name="weather_feels_like">Ressenti %1$d°</string>
     <string name="weather_humidity">Humidité</string>
     <string name="weather_pressure">Pression</string>

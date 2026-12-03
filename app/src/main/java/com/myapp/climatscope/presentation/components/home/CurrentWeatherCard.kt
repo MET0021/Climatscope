@@ -76,6 +76,16 @@ fun CurrentWeatherCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            Text(
+                text = stringResource(
+                    R.string.weather_min_max,
+                    weather.tempMin.toInt(),
+                    weather.tempMax.toInt()
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
