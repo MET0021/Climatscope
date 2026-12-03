@@ -6,6 +6,8 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import com.myapp.climatscope.domain.entities.City
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val DATABASE_NAME = "climatscope.db"
 private const val DATABASE_VERSION = 1
@@ -35,8 +37,8 @@ class CityLocalDataSource(context: Context) :
         // Handle database upgrade if needed
     }
 
-    suspend fun createCity(city: City): Boolean {
-        return try {
+    suspend fun createCity(city: City): Boolean = withContext(Dispatchers.IO) {
+        try {
             val values = ContentValues().apply {
                 put(CITY_KEY_NAME, city.name)
             }
@@ -50,7 +52,7 @@ class CityLocalDataSource(context: Context) :
         }
     }
 
-    suspend fun getAllCities(): List<City> {
+    suspend fun getAllCities(): List<City> = withContext(Dispatchers.IO) {
         val cities = mutableListOf<City>()
         try {
             readableDatabase.rawQuery(CITY_QUERY_SELECT_ALL, null).use { cursor ->
@@ -65,11 +67,11 @@ class CityLocalDataSource(context: Context) :
         } catch (e: Exception) {
             Log.e(TAG, "Error getting cities", e)
         }
-        return cities
+        cities
     }
 
-    suspend fun deleteCity(city: City): Boolean {
-        return try {
+    suspend fun deleteCity(city: City): Boolean = withContext(Dispatchers.IO) {
+        try {
             Log.d(TAG, "delete city: $city")
             val deleteCount = writableDatabase.delete(
                 CITY_TABLE_NAME,
