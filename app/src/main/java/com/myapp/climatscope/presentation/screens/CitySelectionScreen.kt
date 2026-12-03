@@ -22,6 +22,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.myapp.climatscope.domain.entities.City
 import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
 import com.myapp.climatscope.presentation.viewmodels.CityViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.myapp.climatscope.presentation.viewmodels.CitiesUiState
+
+@Composable
+private fun CityLoadError(message: String, onRetry: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(24.dp)
+    ) {
+        Text(text = message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+        Button(onClick = onRetry) { Text("Réessayer") }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,7 +44,7 @@ fun CitySelectionScreen(
     onCitySelected: (City) -> Unit,
     onBackPressed: () -> Unit = {}
 ) {
-    val cityUiState by cityViewModel.uiState.collectAsState()
+    val cityUiState by cityViewModel.uiState.collectAsStateWithLifecycle()
     var showAddDialog by remember { mutableStateOf(false) }
 
     Column(
@@ -68,35 +82,36 @@ fun CitySelectionScreen(
             )
         )
 
-        when {
-            cityUiState.isLoading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
+        when (val state = cityUiState) {
+            CitiesUiState.Loading -> Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
-            cityUiState.cities.isEmpty() -> {
-                EmptyStateContent(
-                    onAddCityClick = { showAddDialog = true }
+            CitiesUiState.Empty -> EmptyStateContent(
+                onAddCityClick = { showAddDialog = true }
+            )
+            is CitiesUiState.Error -> Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CityLoadError(
+                    message = state.message,
+                    onRetry = { cityViewModel.loadCities() }
                 )
             }
-            else -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(cityUiState.cities) { city ->
-                        CityCard(
-                            city = city,
-                            onCityClick = { onCitySelected(city) },
-                            onDeleteCity = { cityViewModel.deleteCity(city) }
-                        )
-                    }
+            is CitiesUiState.Success -> LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(state.cities) { city ->
+                    CityCard(
+                        city = city,
+                        onCityClick = { onCitySelected(city) },
+                        onDeleteCity = { cityViewModel.deleteCity(city) }
+                    )
                 }
             }
         }

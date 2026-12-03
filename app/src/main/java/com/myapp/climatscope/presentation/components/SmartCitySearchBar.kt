@@ -28,6 +28,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.myapp.climatscope.data.remote.GeocodingResponse
 import com.myapp.climatscope.presentation.viewmodels.CitySearchViewModel
 import kotlinx.coroutines.delay
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.myapp.climatscope.presentation.viewmodels.CitySearchUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +44,7 @@ fun SmartCitySearchBar(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    val searchState by searchViewModel.searchState.collectAsState()
+    val searchState by searchViewModel.uiState.collectAsStateWithLifecycle()
 
     // Déclencher la recherche avec un délai pour éviter trop d'appels API
     LaunchedEffect(searchQuery) {
@@ -158,7 +160,7 @@ private fun SearchTextField(
 
 @Composable
 private fun SearchResultsContent(
-    searchState: CitySearchViewModel.SearchState,
+    searchState: CitySearchUiState,
     searchQuery: String,
     onCitySelected: (GeocodingResponse) -> Unit
 ) {
@@ -167,29 +169,19 @@ private fun SearchResultsContent(
             .fillMaxWidth()
             .heightIn(max = 300.dp)
     ) {
-        when {
-            searchState.isLoading -> {
-                LoadingSearchResults()
-            }
+        when (val state = searchState) {
+            CitySearchUiState.Loading -> LoadingSearchResults()
 
-            searchState.error != null -> {
-                ErrorSearchResults(error = searchState.error)
-            }
+            is CitySearchUiState.Error -> ErrorSearchResults(error = state.message)
 
-            searchState.cities.isEmpty() && searchQuery.length >= 2 -> {
-                NoResultsFound(searchQuery = searchQuery)
-            }
+            CitySearchUiState.Empty -> NoResultsFound(searchQuery = searchQuery)
 
-            searchState.cities.isNotEmpty() -> {
-                CitySearchResults(
-                    cities = searchState.cities,
-                    onCitySelected = onCitySelected
-                )
-            }
+            is CitySearchUiState.Success -> CitySearchResults(
+                cities = state.cities,
+                onCitySelected = onCitySelected
+            )
 
-            else -> {
-                SearchInstructions()
-            }
+            CitySearchUiState.Idle -> SearchInstructions()
         }
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +30,8 @@ import com.myapp.climatscope.domain.entities.City
 import com.myapp.climatscope.domain.entities.Weather
 import com.myapp.climatscope.presentation.components.*
 import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
+import com.myapp.climatscope.presentation.viewmodels.CitiesUiState
+import com.myapp.climatscope.presentation.viewmodels.WeatherUiState
 import com.myapp.climatscope.presentation.viewmodels.CityViewModel
 import com.myapp.climatscope.presentation.viewmodels.WeatherViewModel
 import kotlinx.coroutines.launch
@@ -39,8 +42,8 @@ fun HomeScreen(
     weatherViewModel: WeatherViewModel,
     cityViewModel: CityViewModel = viewModel()
 ) {
-    val cityUiState by cityViewModel.uiState.collectAsState()
-    val weatherUiState by weatherViewModel.uiState.collectAsState()
+    val cityUiState by cityViewModel.uiState.collectAsStateWithLifecycle()
+    val weatherUiState by weatherViewModel.uiState.collectAsStateWithLifecycle()
     var showBottomSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val app = context.applicationContext as ClimatScopeApplication
@@ -87,7 +90,7 @@ fun HomeScreen(
 
         // Au premier lancement, demander automatiquement la géolocalisation
         // au lieu de charger Paris directement
-        if (weatherUiState.weather == null && !weatherUiState.isLoading) {
+        if (weatherUiState is WeatherUiState.Empty) {
             // Déclencher automatiquement la demande de géolocalisation
             locationPermissionLauncher.launch(
                 arrayOf(
@@ -156,51 +159,35 @@ fun HomeScreen(
         ) {
             // Carte météo principale
             item {
-                when {
-                    weatherUiState.isLoading -> {
-                        LoadingCard()
-                    }
+                when (val state = weatherUiState) {
+                    is WeatherUiState.Loading -> LoadingCard()
 
-                    weatherUiState.errorMessage != null -> {
-                        val errorMessage = weatherUiState.errorMessage!! // Force unwrap car on vérifie != null
-                        ErrorCard(
-                            errorMessage = errorMessage,
-                            onRetry = { weatherViewModel.loadWeatherForCity("Paris") }
-                        )
-                    }
+                    is WeatherUiState.Error -> ErrorCard(
+                        errorMessage = state.message,
+                        onRetry = { weatherViewModel.loadWeatherForCity(state.cityName) }
+                    )
 
-                    weatherUiState.weather != null -> {
-                        val weather = weatherUiState.weather!! // Force unwrap car on vérifie != null
-                        WeatherCard(
-                            weather = weather,
-                            cityName = weatherUiState.cityName.ifEmpty { "Ma position" },
-                            onRefresh = {
-                                if (weatherUiState.cityName.isNotEmpty()) {
-                                    weatherViewModel.loadWeatherForCity(weatherUiState.cityName)
-                                }
-                            }
-                        )
-                    }
+                    is WeatherUiState.Success -> WeatherCard(
+                        weather = state.weather,
+                        cityName = state.cityName,
+                        onRefresh = { weatherViewModel.loadWeatherForCity(state.cityName) }
+                    )
 
-                    else -> {
-                        EmptyStateCard()
-                    }
+                    WeatherUiState.Empty -> EmptyStateCard()
                 }
             }
 
             // Indicateurs météo détaillés
-            weatherUiState.weather?.let { weather ->
-                if (!weatherUiState.isLoading) {
-                    item {
-                        WeatherIndicators(weather = weather)
-                    }
+            (weatherUiState as? WeatherUiState.Success)?.let { state ->
+                item {
+                    WeatherIndicators(weather = state.weather)
                 }
             }
 
             // Liste des villes favorites
             item {
                 CitiesSection(
-                    cities = cityUiState.cities,
+                    cities = cityUiState.citiesOrEmpty(),
                     onCityClick = { city ->
                         weatherViewModel.loadWeatherForCity(city.name)
                     },
@@ -213,8 +200,8 @@ fun HomeScreen(
     // Bottom Sheet pour la gestion des villes
     if (showBottomSheet) {
         CityBottomSheet(
-            cities = cityUiState.cities,
-            isLoading = cityUiState.isLoading,
+            cities = cityUiState.citiesOrEmpty(),
+            isLoading = cityUiState.isUpdatingOrLoading(),
             onCitySelected = { city ->
                 weatherViewModel.loadWeatherForCity(city.name)
                 showBottomSheet = false
@@ -600,6 +587,15 @@ private fun CityCard(
             )
         }
     }
+}
+
+private fun CitiesUiState.citiesOrEmpty(): List<City> =
+    (this as? CitiesUiState.Success)?.cities ?: emptyList()
+
+private fun CitiesUiState.isUpdatingOrLoading(): Boolean = when (this) {
+    CitiesUiState.Loading -> true
+    is CitiesUiState.Success -> isUpdating
+    else -> false
 }
 
 @Composable

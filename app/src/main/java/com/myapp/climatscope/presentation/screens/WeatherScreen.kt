@@ -19,6 +19,8 @@ import coil.compose.AsyncImage
 import com.myapp.climatscope.domain.entities.Weather
 import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
 import com.myapp.climatscope.presentation.viewmodels.WeatherViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.myapp.climatscope.presentation.viewmodels.WeatherUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,7 +29,7 @@ fun WeatherScreen(
     onBackClick: () -> Unit,
     viewModel: WeatherViewModel = viewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Charger la météo au premier affichage
     LaunchedEffect(cityName) {
@@ -56,33 +58,21 @@ fun WeatherScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            when {
-                uiState.isLoading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
-                uiState.weather != null -> {
-                    WeatherContent(
-                        weather = uiState.weather!!,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-                uiState.errorMessage != null -> {
-                    ErrorMessage(
-                        message = uiState.errorMessage!!,
-                        onRetry = { viewModel.loadWeatherForCity(cityName) },
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
+            when (val state = uiState) {
+                WeatherUiState.Empty -> Unit
+                is WeatherUiState.Loading -> CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+                is WeatherUiState.Success -> WeatherContent(
+                    weather = state.weather,
+                    modifier = Modifier.fillMaxSize()
+                )
+                is WeatherUiState.Error -> ErrorMessage(
+                    message = state.message,
+                    onRetry = { viewModel.loadWeatherForCity(state.cityName) },
+                    modifier = Modifier.align(Alignment.Center)
+                )
             }
-        }
-    }
-
-    // Gestion des erreurs avec SnackBar
-    uiState.errorMessage?.let { message ->
-        LaunchedEffect(message) {
-            viewModel.clearError()
         }
     }
 }
