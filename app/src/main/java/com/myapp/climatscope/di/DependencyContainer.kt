@@ -15,9 +15,11 @@ import com.myapp.climatscope.domain.usecases.*
 import com.myapp.climatscope.presentation.viewmodels.CityViewModelFactory
 import com.myapp.climatscope.presentation.viewmodels.WeatherViewModelFactory
 import com.myapp.climatscope.presentation.viewmodels.CitySearchViewModelFactory
+import android.util.Log
 import java.io.IOException
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
+import okhttp3.HttpUrl
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
@@ -35,7 +37,10 @@ class DependencyContainer(private val context: Context) {
             }
             chain.proceed(chain.request())
         }
-        .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+        .apply {
+            // Journalisation réseau uniquement en debug, avec la clé API masquée dans les URL
+            if (BuildConfig.DEBUG) addInterceptor(redactedLoggingInterceptor())
+        }
         .build()
 
     // Retrofit pour l'API météo (OpenWeatherMap unifié)
@@ -90,6 +95,19 @@ class DependencyContainer(private val context: Context) {
     fun getCityNameByLocationUseCase(): GetCityNameByLocationUseCase {
         return getCityNameByLocationUseCase
     }
+}
+
+private const val HTTP_LOG_TAG = "HttpDebug"
+
+/** Journal minimal (méthode, URL, code) où le paramètre `appid` est remplacé par `***`. */
+private fun redactedLoggingInterceptor() = Interceptor { chain ->
+    val request = chain.request()
+    fun HttpUrl.redacted(): HttpUrl =
+        if (queryParameter("appid") != null) newBuilder().setQueryParameter("appid", "***").build() else this
+    Log.d(HTTP_LOG_TAG, "--> ${request.method} ${request.url.redacted()}")
+    val response = chain.proceed(request)
+    Log.d(HTTP_LOG_TAG, "<-- ${response.code} ${request.url.redacted()}")
+    response
 }
 
 private const val MISSING_API_KEY_MESSAGE =
