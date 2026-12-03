@@ -34,6 +34,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.expandVertically
 import com.myapp.climatscope.presentation.theme.motionTween
 import com.myapp.climatscope.presentation.theme.rememberReduceMotion
+import com.myapp.climatscope.presentation.components.home.ForecastSection
 
 /** Ville affichée quand la géolocalisation n'est pas disponible. */
 private const val FALLBACK_CITY = "Paris"
@@ -141,6 +142,10 @@ fun HomeScreen(
                             WeatherMetricsRow(weather = success.weather)
                         }
                     }
+                }
+
+                (weatherUiState as? WeatherUiState.Success)?.forecast?.let { forecast ->
+                    item { ForecastSection(forecast = forecast) }
                 }
 
                 item {

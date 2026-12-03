@@ -68,6 +68,7 @@ class DependencyContainer(private val context: Context) {
     private val deleteCityUseCase = DeleteCityUseCase(cityRepository)
     private val getWeatherUseCase = GetWeatherUseCase(weatherRepository)
     private val getWeatherByLocationUseCase = DefaultGetWeatherByLocationUseCase(locationService, weatherRepository)
+    private val getForecastUseCase = GetForecastUseCase(weatherRepository)
     private val searchCitiesUseCase = SearchCitiesUseCase(weatherRepository)
     private val getCityNameByLocationUseCase = GetCityNameByLocationUseCase(weatherRepository)
 
@@ -77,7 +78,7 @@ class DependencyContainer(private val context: Context) {
     }
 
     fun getWeatherViewModelFactory(): WeatherViewModelFactory {
-        return WeatherViewModelFactory(getWeatherUseCase)
+        return WeatherViewModelFactory(getWeatherUseCase, getForecastUseCase)
     }
 
     fun getCitySearchViewModelFactory(): CitySearchViewModelFactory {

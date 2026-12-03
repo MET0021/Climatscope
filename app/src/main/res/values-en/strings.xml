@@ -52,6 +52,13 @@
     <string name="weather_wind">Wind</string>
     <string name="location_current">My location</string>
 
+    <!-- Forecast -->
+    <string name="forecast_hourly_title">Next hours</string>
+    <string name="forecast_daily_title">Next days</string>
+    <string name="forecast_today">Today</string>
+    <string name="forecast_hour_description">%1$s, %2$d°, %3$s</string>
+    <string name="forecast_day_description">%1$s, low %2$d°, high %3$d°, %4$s</string>
+
     <!-- Errors -->
     <string name="error_title">Error</string>
     <string name="error_loading_title">Loading error</string>

@@ -21,6 +21,15 @@ interface WeatherApiService {
         @Query("lang") language: String = "en"
     ): Response<WeatherResponse>
 
+    // Prévisions gratuites : 5 jours par créneaux de 3 heures
+    @GET("data/2.5/forecast?units=metric")
+    suspend fun getForecastByCoordinates(
+        @Query("lat") latitude: Double,
+        @Query("lon") longitude: Double,
+        @Query("appid") apiKey: String = BuildConfig.OPENWEATHER_API_KEY,
+        @Query("lang") language: String = "fr"
+    ): Response<ForecastResponse>
+
     // API pour rechercher des villes dans le monde entier
     @GET("geo/1.0/direct")
     suspend fun searchCities(

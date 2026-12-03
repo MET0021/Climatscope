@@ -4,6 +4,8 @@ import android.util.Log
 import com.myapp.climatscope.domain.entities.Weather
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.myapp.climatscope.domain.entities.Forecast
+import com.myapp.climatscope.domain.entities.ForecastSlot
 
 class WeatherRemoteDataSource(
     private val apiService: WeatherApiService
@@ -47,6 +49,38 @@ class WeatherRemoteDataSource(
                 Result.failure(e)
             }
         }
+    }
+
+    suspend fun getForecast(latitude: Double, longitude: Double): Result<Forecast> {
+        return withContext(Dispatchers.IO) {
+            try {
+                val response = apiService.getForecastByCoordinates(latitude, longitude)
+                val body = response.body()
+                if (response.isSuccessful && body != null) {
+                    Result.success(mapToForecast(body))
+                } else {
+                    Log.e("WeatherAPI", "Forecast Error: ${response.code()} - ${response.message()}")
+                    Result.failure(HttpApiException(response.code(), "API Error: ${response.code()} - ${response.message()}"))
+                }
+            } catch (e: Exception) {
+                Log.e("WeatherAPI", "Forecast Exception: ${e.message}", e)
+                Result.failure(e)
+            }
+        }
+    }
+
+    private fun mapToForecast(response: ForecastResponse): Forecast {
+        val slots = response.list.map { item ->
+            val first = item.weather.firstOrNull()
+            ForecastSlot(
+                timestampMillis = item.timestampSeconds * 1000,
+                temperature = item.main.temperature,
+                description = first?.description.orEmpty(),
+                iconUrl = first?.let { "https://openweathermap.org/img/wn/${it.icon}.png" }.orEmpty(),
+                precipitationProbability = item.precipitationProbability
+            )
+        }
+        return Forecast(slots = slots, timezoneOffsetSeconds = response.city?.timezoneOffsetSeconds ?: 0)
     }
 
     // Nouvelle fonction pour rechercher des villes dans le monde entier
@@ -110,7 +144,9 @@ class WeatherRemoteDataSource(
             humidity = response.main.humidity,
             pressure = response.main.pressure,
             windSpeed = response.wind?.speed ?: 0.0,
-            iconUrl = "https://openweathermap.org/img/wn/${weatherFirst.icon}.png"
+            iconUrl = "https://openweathermap.org/img/wn/${weatherFirst.icon}.png",
+            latitude = response.coord.lat,
+            longitude = response.coord.lon
         )
     }
 }
