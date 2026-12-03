@@ -35,7 +35,9 @@ android {
         if (localPropertiesFile.exists()) {
             localPropertiesFile.withInputStream { localProperties.load(it) }
         }
-        buildConfigField "String", "OPENWEATHER_API_KEY", "\"${localProperties.getProperty("OPENWEATHER_API_KEY", "")}\""
+        // Priorité : variable d'environnement (secret CI), puis local.properties.
+        String apiKey = System.getenv("OPENWEATHER_API_KEY") ?: localProperties.getProperty("OPENWEATHER_API_KEY", "")
+        buildConfigField "String", "OPENWEATHER_API_KEY", "\"${apiKey}\""
     }
 
     buildTypes {
