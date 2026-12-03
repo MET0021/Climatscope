@@ -105,6 +105,8 @@ class WeatherRemoteDataSource(
             description = weatherFirst.description,
             temperature = response.main.temperature,
             feelsLike = response.main.feelsLike,
+            tempMin = response.main.tempMin,
+            tempMax = response.main.tempMax,
             humidity = response.main.humidity,
             pressure = response.main.pressure,
             windSpeed = response.wind?.speed ?: 0.0,

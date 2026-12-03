@@ -7,5 +7,7 @@ data class Weather(
     val pressure: Int,
     val iconUrl: String,
     val windSpeed: Double = 0.0,
-    val feelsLike: Double = temperature
+    val feelsLike: Double = temperature,
+    val tempMin: Double = temperature,
+    val tempMax: Double = temperature
 )
