@@ -11,6 +11,10 @@ import com.myapp.climatscope.presentation.screens.*
 import com.myapp.climatscope.presentation.viewmodels.CityViewModel
 import com.myapp.climatscope.presentation.viewmodels.WeatherViewModel
 import android.net.Uri
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import com.myapp.climatscope.presentation.theme.motionTween
+import com.myapp.climatscope.presentation.theme.rememberReduceMotion
 
 sealed class Screen(val route: String) {
     object LocationPermission : Screen("location_permission")
@@ -26,9 +30,14 @@ fun ClimatScopeNavigation(
     navController: NavHostController = rememberNavController(),
     app: ClimatScopeApplication
 ) {
+    val reduceMotion = rememberReduceMotion()
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route // Démarrage direct sur l'écran principal
+        startDestination = Screen.Home.route, // Démarrage direct sur l'écran principal
+        enterTransition = { fadeIn(motionTween(reduceMotion)) },
+        exitTransition = { fadeOut(motionTween(reduceMotion)) },
+        popEnterTransition = { fadeIn(motionTween(reduceMotion)) },
+        popExitTransition = { fadeOut(motionTween(reduceMotion)) }
     ) {
         // Écran de demande de localisation (optionnel)
         composable(Screen.LocationPermission.route) {

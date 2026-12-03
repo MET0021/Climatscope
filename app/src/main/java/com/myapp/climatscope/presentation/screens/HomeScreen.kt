@@ -27,6 +27,13 @@ import com.myapp.climatscope.presentation.viewmodels.WeatherViewModel
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.myapp.climatscope.presentation.theme.moodFromIconUrl
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandVertically
+import com.myapp.climatscope.presentation.theme.motionTween
+import com.myapp.climatscope.presentation.theme.rememberReduceMotion
 
 /** Ville affichée quand la géolocalisation n'est pas disponible. */
 private const val FALLBACK_CITY = "Paris"
@@ -81,6 +88,7 @@ fun HomeScreen(
         ?.let { moodFromIconUrl(it.weather.iconUrl).accent }
         ?: MaterialTheme.colorScheme.primary
     val accentAlpha = if (isSystemInDarkTheme()) 0.3f else 0.16f
+    val reduceMotion = rememberReduceMotion()
 
     Box(
         modifier = Modifier
@@ -123,8 +131,16 @@ fun HomeScreen(
                     )
                 }
 
-                (weatherUiState as? WeatherUiState.Success)?.let { success ->
-                    item { WeatherMetricsRow(weather = success.weather) }
+                item {
+                    AnimatedVisibility(
+                        visible = weatherUiState is WeatherUiState.Success,
+                        enter = if (reduceMotion) EnterTransition.None else fadeIn(motionTween(false)) + expandVertically(),
+                        exit = ExitTransition.None
+                    ) {
+                        (weatherUiState as? WeatherUiState.Success)?.let { success ->
+                            WeatherMetricsRow(weather = success.weather)
+                        }
+                    }
                 }
 
                 item {
