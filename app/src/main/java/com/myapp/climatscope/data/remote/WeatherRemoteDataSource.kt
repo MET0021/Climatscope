@@ -90,11 +90,11 @@ class WeatherRemoteDataSource(
                     } ?: Result.failure(Exception("Empty response body"))
                 } else {
                     Log.e("WeatherAPI", "Reverse Geocoding Error: ${response.code()} - ${response.message()}")
-                    Result.success("Ma position") // Fallback en cas d'erreur
+                    Result.failure(Exception("API Error: ${response.code()} - ${response.message()}"))
                 }
             } catch (e: Exception) {
                 Log.e("WeatherAPI", "Reverse Geocoding Exception: ${e.message}", e)
-                Result.success("Ma position") // Fallback en cas d'erreur
+                Result.failure(e)
             }
         }
     }

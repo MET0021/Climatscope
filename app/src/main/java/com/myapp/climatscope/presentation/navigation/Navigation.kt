@@ -10,13 +10,14 @@ import com.myapp.climatscope.ClimatScopeApplication
 import com.myapp.climatscope.presentation.screens.*
 import com.myapp.climatscope.presentation.viewmodels.CityViewModel
 import com.myapp.climatscope.presentation.viewmodels.WeatherViewModel
+import android.net.Uri
 
 sealed class Screen(val route: String) {
     object LocationPermission : Screen("location_permission")
     object Home : Screen("home")
     object CitySelection : Screen("city_selection")
     object Weather : Screen("weather/{cityName}") {
-        fun createRoute(cityName: String) = "weather/$cityName"
+        fun createRoute(cityName: String) = "weather/${Uri.encode(cityName)}"
     }
 }
 
