@@ -30,7 +30,7 @@ class DefaultGetWeatherByLocationUseCase(
                     weatherResult.fold(
                         onSuccess = { weather ->
                             // Obtenir le nom de la ville à partir du service de géolocalisation
-                            val cityNameResult = locationService.getCityNameFromCoordinates(
+                            val cityNameResult = weatherRepository.getCityNameByCoordinates(
                                 latitude = location.latitude,
                                 longitude = location.longitude
                             )
