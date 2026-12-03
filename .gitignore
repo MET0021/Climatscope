@@ -1,10 +1,24 @@
+# Android Studio / IntelliJ (configuration locale, jamais versionnée)
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/
-.DS_Store
+
+# Gradle et sorties de build
+.gradle/
+build/
 /build
 /captures
 .externalNativeBuild
 .cxx
+
+# Secrets et configuration locale (clé API, chemin du SDK)
 local.properties
+*.keystore
+*.jks
+
+# Binaires de distribution
+*.apk
+*.aab
+app/release/
+
+# macOS
+.DS_Store
