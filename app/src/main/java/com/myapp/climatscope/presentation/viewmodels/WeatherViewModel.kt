@@ -29,7 +29,11 @@ sealed interface WeatherUiState {
         val cityName: String,
         val weather: Weather,
         val updatedAtMillis: Long,
-        val forecast: Forecast? = null
+        val forecast: Forecast? = null,
+        /** Vrai pendant une actualisation déclenchée par l'utilisateur : les données restent affichées. */
+        val isRefreshing: Boolean = false,
+        /** Échec de la dernière actualisation ; les données précédentes restent affichées. */
+        val refreshError: UiErrorKind? = null
     ) : WeatherUiState
 
     data class Error(val cityName: String, val kind: UiErrorKind) : WeatherUiState
@@ -45,18 +49,8 @@ class WeatherViewModel(
 
     fun loadWeatherForCity(cityName: String) {
         if (cityName.isBlank()) return
-
-        viewModelScope.launch {
-            _uiState.value = WeatherUiState.Loading(cityName)
-            val result = runCatching { getWeatherUseCase(cityName) }
-                .getOrElse { Result.failure(it) }
-            result.fold(
-                onSuccess = { weather -> showWeather(cityName, weather) },
-                onFailure = { error ->
-                    _uiState.value = WeatherUiState.Error(cityName = cityName, kind = UiErrorKind.from(error))
-                }
-            )
-        }
+        _uiState.value = WeatherUiState.Loading(cityName)
+        fetchWeather(cityName)
     }
 
     /** Affiche directement une météo obtenue par géolocalisation. */
@@ -64,8 +58,19 @@ class WeatherViewModel(
         showWeather(locationDescription, weather)
     }
 
+    /**
+     * Actualise la ville courante. Si des données sont déjà affichées, elles restent visibles
+     * pendant le chargement, et un échec n'en efface pas l'affichage.
+     */
     fun refreshWeather() {
-        cityNameOrNull()?.let { loadWeatherForCity(it) }
+        val city = cityNameOrNull() ?: return
+        when (val current = _uiState.value) {
+            is WeatherUiState.Success -> {
+                _uiState.value = current.copy(isRefreshing = true, refreshError = null)
+                fetchWeather(city)
+            }
+            else -> loadWeatherForCity(city)
+        }
     }
 
     fun clearWeather() {
@@ -76,6 +81,26 @@ class WeatherViewModel(
     fun clearError() {
         if (_uiState.value is WeatherUiState.Error) {
             _uiState.value = WeatherUiState.Empty
+        }
+    }
+
+    private fun fetchWeather(cityName: String) {
+        viewModelScope.launch {
+            val result = runCatching { getWeatherUseCase(cityName) }
+                .getOrElse { Result.failure(it) }
+            result.fold(
+                onSuccess = { weather -> showWeather(cityName, weather) },
+                onFailure = { error -> onFetchFailed(cityName, UiErrorKind.from(error)) }
+            )
+        }
+    }
+
+    private fun onFetchFailed(cityName: String, kind: UiErrorKind) {
+        val current = _uiState.value
+        _uiState.value = if (current is WeatherUiState.Success) {
+            current.copy(isRefreshing = false, refreshError = kind)
+        } else {
+            WeatherUiState.Error(cityName = cityName, kind = kind)
         }
     }
 

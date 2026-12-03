@@ -35,6 +35,7 @@ import androidx.compose.animation.expandVertically
 import com.myapp.climatscope.presentation.theme.motionTween
 import com.myapp.climatscope.presentation.theme.rememberReduceMotion
 import com.myapp.climatscope.presentation.components.home.ForecastSection
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 
 /** Ville affichée quand la géolocalisation n'est pas disponible. */
 private const val FALLBACK_CITY = "Paris"
@@ -113,6 +114,11 @@ fun HomeScreen(
                 onCitiesClick = { showCitySheet = true }
             )
 
+            PullToRefreshBox(
+                isRefreshing = (weatherUiState as? WeatherUiState.Success)?.isRefreshing == true,
+                onRefresh = { weatherViewModel.refreshWeather() },
+                modifier = Modifier.fillMaxSize()
+            ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
@@ -133,13 +139,15 @@ fun HomeScreen(
                 }
 
                 item {
-                    AnimatedVisibility(
-                        visible = weatherUiState is WeatherUiState.Success,
-                        enter = if (reduceMotion) EnterTransition.None else fadeIn(motionTween(false)) + expandVertically(),
-                        exit = ExitTransition.None
-                    ) {
-                        (weatherUiState as? WeatherUiState.Success)?.let { success ->
-                            WeatherMetricsRow(weather = success.weather)
+                    Column {
+                        AnimatedVisibility(
+                            visible = weatherUiState is WeatherUiState.Success,
+                            enter = if (reduceMotion) EnterTransition.None else fadeIn(motionTween(false)) + expandVertically(),
+                            exit = ExitTransition.None
+                        ) {
+                            (weatherUiState as? WeatherUiState.Success)?.let { success ->
+                                WeatherMetricsRow(weather = success.weather)
+                            }
                         }
                     }
                 }
@@ -155,6 +163,7 @@ fun HomeScreen(
                         onAddCityClick = { showCitySheet = true }
                     )
                 }
+            }
             }
         }
     }
@@ -188,11 +197,21 @@ private fun WeatherHero(
             message = stringResource(state.kind.messageRes),
             onRetry = onRetry
         )
-        is WeatherUiState.Success -> CurrentWeatherCard(
-            weather = state.weather,
-            cityName = state.cityName,
-            onRefresh = onRetry
-        )
+        is WeatherUiState.Success -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            CurrentWeatherCard(
+                weather = state.weather,
+                cityName = state.cityName,
+                updatedAtMillis = state.updatedAtMillis,
+                onRefresh = onRetry
+            )
+            if (state.refreshError != null) {
+                Text(
+                    text = stringResource(R.string.weather_refresh_failed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
         WeatherUiState.Empty -> if (locationDenied) {
             LocationDenied(onAllowLocation = onAllowLocation, onChooseCity = onChooseCity)
         } else {

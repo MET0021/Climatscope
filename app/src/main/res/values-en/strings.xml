@@ -46,6 +46,8 @@
     <string name="weather_humidity_value">%1$d %%</string>
     <string name="weather_pressure_value">%1$d hPa</string>
     <string name="weather_wind_value">%1$d km/h</string>
+    <string name="weather_updated_at">Updated at %1$s</string>
+    <string name="weather_refresh_failed">Refresh failed, showing the latest data.</string>
     <string name="weather_feels_like">Feels like %1$d°</string>
     <string name="weather_humidity">Humidity</string>
     <string name="weather_pressure">Pressure</string>

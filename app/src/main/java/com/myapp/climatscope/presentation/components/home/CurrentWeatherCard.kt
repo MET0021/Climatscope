@@ -21,14 +21,26 @@ import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.remember
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
 fun CurrentWeatherCard(
     weather: Weather,
     cityName: String,
+    updatedAtMillis: Long,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val updatedAt = remember(updatedAtMillis) {
+        Instant.ofEpochMilli(updatedAtMillis)
+            .atZone(ZoneId.systemDefault())
+            .toLocalTime()
+            .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+    }
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Corners.large),
@@ -80,6 +92,12 @@ fun CurrentWeatherCard(
             )
 
             Text(
+                text = stringResource(R.string.weather_updated_at, updatedAt),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Text(
                 text = stringResource(
                     R.string.weather_min_max,
                     weather.tempMin.toInt(),
@@ -109,6 +127,7 @@ private fun CurrentWeatherCardPreview() {
                 feelsLike = 17.0
             ),
             cityName = "Paris",
+            updatedAtMillis = System.currentTimeMillis(),
             onRefresh = {},
             modifier = Modifier.padding(16.dp)
         )
