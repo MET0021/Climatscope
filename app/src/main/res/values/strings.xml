@@ -74,6 +74,10 @@
     <string name="location_denied_title">Position non autorisée</string>
     <string name="location_denied_message">Autorisez la localisation pour voir la météo de votre position, ou choisissez une ville.</string>
 
+    <!-- Accessibilité : libellés regroupés -->
+    <string name="a11y_weather_summary">%1$d degrés, %2$s, ressenti %3$d degrés, min %4$d, max %5$d, mis à jour à %6$s</string>
+    <string name="a11y_metric">%1$s : %2$s</string>
+
     <!-- Accessibilité -->
     <string name="content_search">Rechercher</string>
     <string name="content_weather_icon">Icône météo</string>

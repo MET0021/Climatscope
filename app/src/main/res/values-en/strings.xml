@@ -74,6 +74,10 @@
     <string name="location_denied_title">Location not allowed</string>
     <string name="location_denied_message">Allow location to see the weather where you are, or choose a city.</string>
 
+    <!-- Accessibility: grouped labels -->
+    <string name="a11y_weather_summary">%1$d degrees, %2$s, feels like %3$d degrees, low %4$d, high %5$d, updated at %6$s</string>
+    <string name="a11y_metric">%1$s: %2$s</string>
+
     <!-- Accessibility -->
     <string name="content_search">Search</string>
     <string name="content_weather_icon">Weather icon</string>

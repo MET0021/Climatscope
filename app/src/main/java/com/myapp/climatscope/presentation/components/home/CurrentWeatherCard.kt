@@ -26,6 +26,9 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 
 @Composable
 fun CurrentWeatherCard(
@@ -35,12 +38,16 @@ fun CurrentWeatherCard(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val updatedAt = remember(updatedAtMillis) {
-        Instant.ofEpochMilli(updatedAtMillis)
-            .atZone(ZoneId.systemDefault())
-            .toLocalTime()
-            .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
-    }
+    val summary = stringResource(
+        R.string.a11y_weather_summary,
+        weather.temperature.toInt(),
+        weather.description,
+        weather.feelsLike.toInt(),
+        weather.tempMin.toInt(),
+        weather.tempMax.toInt(),
+        updatedAtText(updatedAtMillis)
+    )
+    val updatedAt = remember(updatedAtMillis) { updatedAtText(updatedAtMillis) }
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Corners.large),
@@ -60,7 +67,8 @@ fun CurrentWeatherCard(
                     Text(
                         text = cityName,
                         style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.semantics { heading() }
                     )
                     Text(
                         text = weather.description,
@@ -78,6 +86,11 @@ fun CurrentWeatherCard(
 
             Spacer(modifier = Modifier.height(Spacing.l))
 
+            Column(
+                modifier = Modifier.semantics(mergeDescendants = true) {
+                    contentDescription = summary
+                }
+            ) {
             Text(
                 text = "${weather.temperature.toInt()}°",
                 style = MaterialTheme.typography.displayLarge,
@@ -106,9 +119,17 @@ fun CurrentWeatherCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            }
         }
     }
 }
+
+/** Heure locale de la dernière mise à jour, au format court du téléphone. */
+internal fun updatedAtText(updatedAtMillis: Long): String =
+    Instant.ofEpochMilli(updatedAtMillis)
+        .atZone(ZoneId.systemDefault())
+        .toLocalTime()
+        .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 
 @LightPreview
 @DarkPreview

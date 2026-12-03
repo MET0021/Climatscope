@@ -17,7 +17,6 @@ import com.myapp.climatscope.presentation.theme.motionTween
 import com.myapp.climatscope.presentation.theme.rememberReduceMotion
 
 sealed class Screen(val route: String) {
-    object LocationPermission : Screen("location_permission")
     object Home : Screen("home")
     object CitySelection : Screen("city_selection")
     object Weather : Screen("weather/{cityName}") {
@@ -39,22 +38,6 @@ fun ClimatScopeNavigation(
         popEnterTransition = { fadeIn(motionTween(reduceMotion)) },
         popExitTransition = { fadeOut(motionTween(reduceMotion)) }
     ) {
-        // Écran de demande de localisation (optionnel)
-        composable(Screen.LocationPermission.route) {
-            LocationPermissionScreen(
-                onLocationGranted = {
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.LocationPermission.route) { inclusive = true }
-                    }
-                },
-                onLocationDenied = {
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.LocationPermission.route) { inclusive = true }
-                    }
-                }
-            )
-        }
-
         // Écran principal simplifié
         composable(Screen.Home.route) {
             val weatherViewModel: WeatherViewModel = viewModel(

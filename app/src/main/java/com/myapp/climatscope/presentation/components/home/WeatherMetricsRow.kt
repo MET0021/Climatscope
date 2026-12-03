@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.Icon
 import com.myapp.climatscope.R
@@ -59,8 +61,9 @@ private fun MetricCard(
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
+    val label = stringResource(R.string.a11y_metric, title, value)
     Card(
-        modifier = modifier,
+        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = label },
         shape = RoundedCornerShape(Corners.medium),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
