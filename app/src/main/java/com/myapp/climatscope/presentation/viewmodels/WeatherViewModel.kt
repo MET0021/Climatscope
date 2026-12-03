@@ -5,13 +5,15 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.myapp.climatscope.domain.entities.Forecast
 import com.myapp.climatscope.domain.entities.Weather
+import com.myapp.climatscope.domain.repositories.CachedWeather
+import com.myapp.climatscope.domain.usecases.GetCachedWeatherUseCase
 import com.myapp.climatscope.domain.usecases.GetForecastUseCase
 import com.myapp.climatscope.domain.usecases.GetWeatherUseCase
+import com.myapp.climatscope.domain.usecases.SaveCachedWeatherUseCase
 import com.myapp.climatscope.presentation.UiErrorKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** État immuable de l'écran météo : une seule valeur possible à la fois. */
@@ -33,7 +35,9 @@ sealed interface WeatherUiState {
         /** Vrai pendant une actualisation déclenchée par l'utilisateur : les données restent affichées. */
         val isRefreshing: Boolean = false,
         /** Échec de la dernière actualisation ; les données précédentes restent affichées. */
-        val refreshError: UiErrorKind? = null
+        val refreshError: UiErrorKind? = null,
+        /** Données issues du cache local, faute de réseau. */
+        val isFromCache: Boolean = false
     ) : WeatherUiState
 
     data class Error(val cityName: String, val kind: UiErrorKind) : WeatherUiState
@@ -41,7 +45,9 @@ sealed interface WeatherUiState {
 
 class WeatherViewModel(
     private val getWeatherUseCase: GetWeatherUseCase,
-    private val getForecastUseCase: GetForecastUseCase
+    private val getForecastUseCase: GetForecastUseCase,
+    private val saveCachedWeatherUseCase: SaveCachedWeatherUseCase,
+    private val getCachedWeatherUseCase: GetCachedWeatherUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<WeatherUiState>(WeatherUiState.Empty)
@@ -90,17 +96,33 @@ class WeatherViewModel(
                 .getOrElse { Result.failure(it) }
             result.fold(
                 onSuccess = { weather -> showWeather(cityName, weather) },
-                onFailure = { error -> onFetchFailed(cityName, UiErrorKind.from(error)) }
+                onFailure = { error -> onFetchFailed(cityName, error) }
             )
         }
     }
 
-    private fun onFetchFailed(cityName: String, kind: UiErrorKind) {
-        val current = _uiState.value
-        _uiState.value = if (current is WeatherUiState.Success) {
-            current.copy(isRefreshing = false, refreshError = kind)
+    /**
+     * Sur erreur réseau, affiche le dernier relevé en cache s'il existe (hors ligne).
+     * Sinon, garde les données déjà affichées pendant une actualisation, ou passe en erreur.
+     */
+    private suspend fun onFetchFailed(cityName: String, error: Throwable) {
+        val kind = UiErrorKind.from(error)
+        val cached = if (kind == UiErrorKind.Network) {
+            runCatching { getCachedWeatherUseCase(cityName) }.getOrNull()
         } else {
-            WeatherUiState.Error(cityName = cityName, kind = kind)
+            null
+        }
+        val current = _uiState.value
+        _uiState.value = when {
+            cached != null -> WeatherUiState.Success(
+                cityName = cityName,
+                weather = cached.weather,
+                updatedAtMillis = cached.updatedAtMillis,
+                forecast = cached.forecast,
+                isFromCache = true
+            )
+            current is WeatherUiState.Success -> current.copy(isRefreshing = false, refreshError = kind)
+            else -> WeatherUiState.Error(cityName = cityName, kind = kind)
         }
     }
 
@@ -111,19 +133,35 @@ class WeatherViewModel(
             updatedAtMillis = System.currentTimeMillis()
         )
         _uiState.value = success
+        persist(success)
         loadForecast(success)
+    }
+
+    /** Conserve le dernier relevé pour l'affichage hors ligne. Un échec d'écriture n'est pas bloquant. */
+    private fun persist(success: WeatherUiState.Success) {
+        viewModelScope.launch {
+            runCatching {
+                saveCachedWeatherUseCase(
+                    CachedWeather(
+                        cityName = success.cityName,
+                        weather = success.weather,
+                        forecast = success.forecast,
+                        updatedAtMillis = success.updatedAtMillis
+                    )
+                )
+            }
+        }
     }
 
     /** Charge les prévisions sans bloquer l'affichage ; ignoré si la ville a changé entre-temps. */
     private fun loadForecast(shown: WeatherUiState.Success) {
         viewModelScope.launch {
             getForecastUseCase(shown.weather.latitude, shown.weather.longitude).onSuccess { forecast ->
-                _uiState.update { current ->
-                    if (current is WeatherUiState.Success && current.weather == shown.weather) {
-                        current.copy(forecast = forecast)
-                    } else {
-                        current
-                    }
+                val current = _uiState.value
+                if (current is WeatherUiState.Success && current.weather == shown.weather) {
+                    val withForecast = current.copy(forecast = forecast)
+                    _uiState.value = withForecast
+                    persist(withForecast)
                 }
             }
         }
@@ -139,12 +177,19 @@ class WeatherViewModel(
 
 class WeatherViewModelFactory(
     private val getWeatherUseCase: GetWeatherUseCase,
-    private val getForecastUseCase: GetForecastUseCase
+    private val getForecastUseCase: GetForecastUseCase,
+    private val saveCachedWeatherUseCase: SaveCachedWeatherUseCase,
+    private val getCachedWeatherUseCase: GetCachedWeatherUseCase
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(WeatherViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return WeatherViewModel(getWeatherUseCase, getForecastUseCase) as T
+            return WeatherViewModel(
+                getWeatherUseCase,
+                getForecastUseCase,
+                saveCachedWeatherUseCase,
+                getCachedWeatherUseCase
+            ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

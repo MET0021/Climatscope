@@ -24,3 +24,6 @@
     public static int v(...);
     public static int d(...);
 }
+
+# --- Cache hors ligne : le JSON persistant utilise des noms explicites, mais ses classes doivent garder leurs champs.
+-keep class com.myapp.climatscope.data.local.cache.** { *; }

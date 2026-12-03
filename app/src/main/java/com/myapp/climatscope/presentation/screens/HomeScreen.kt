@@ -36,6 +36,7 @@ import com.myapp.climatscope.presentation.theme.motionTween
 import com.myapp.climatscope.presentation.theme.rememberReduceMotion
 import com.myapp.climatscope.presentation.components.home.ForecastSection
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.myapp.climatscope.presentation.components.home.OfflineBanner
 
 /** Ville affichée quand la géolocalisation n'est pas disponible. */
 private const val FALLBACK_CITY = "Paris"
@@ -198,6 +199,9 @@ private fun WeatherHero(
             onRetry = onRetry
         )
         is WeatherUiState.Success -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            if (state.isFromCache) {
+                OfflineBanner()
+            }
             CurrentWeatherCard(
                 weather = state.weather,
                 cityName = state.cityName,

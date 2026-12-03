@@ -7,7 +7,10 @@ import com.myapp.climatscope.data.location.DefaultLocationService
 import com.myapp.climatscope.data.location.LocationService
 import com.myapp.climatscope.data.remote.WeatherApiService
 import com.myapp.climatscope.data.remote.WeatherRemoteDataSource
+import com.myapp.climatscope.data.local.cache.WeatherCacheDatabase
+import com.myapp.climatscope.data.local.cache.WeatherCacheRepositoryImpl
 import com.myapp.climatscope.data.repositories.CityRepositoryImpl
+import com.myapp.climatscope.domain.repositories.WeatherCacheRepository
 import com.myapp.climatscope.data.repositories.WeatherRepositoryImpl
 import com.myapp.climatscope.domain.repositories.CityRepository
 import com.myapp.climatscope.domain.repositories.WeatherRepository
@@ -69,6 +72,13 @@ class DependencyContainer(private val context: Context) {
     private val getWeatherUseCase = GetWeatherUseCase(weatherRepository)
     private val getWeatherByLocationUseCase = DefaultGetWeatherByLocationUseCase(locationService, weatherRepository)
     private val getForecastUseCase = GetForecastUseCase(weatherRepository)
+
+    // Cache hors ligne (Room)
+    private val weatherCacheRepository: WeatherCacheRepository = WeatherCacheRepositoryImpl(
+        WeatherCacheDatabase.create(context).weatherCacheDao()
+    )
+    private val saveCachedWeatherUseCase = SaveCachedWeatherUseCase(weatherCacheRepository)
+    private val getCachedWeatherUseCase = GetCachedWeatherUseCase(weatherCacheRepository)
     private val searchCitiesUseCase = SearchCitiesUseCase(weatherRepository)
     private val getCityNameByLocationUseCase = GetCityNameByLocationUseCase(weatherRepository)
 
@@ -78,7 +88,12 @@ class DependencyContainer(private val context: Context) {
     }
 
     fun getWeatherViewModelFactory(): WeatherViewModelFactory {
-        return WeatherViewModelFactory(getWeatherUseCase, getForecastUseCase)
+        return WeatherViewModelFactory(
+            getWeatherUseCase,
+            getForecastUseCase,
+            saveCachedWeatherUseCase,
+            getCachedWeatherUseCase
+        )
     }
 
     fun getCitySearchViewModelFactory(): CitySearchViewModelFactory {
