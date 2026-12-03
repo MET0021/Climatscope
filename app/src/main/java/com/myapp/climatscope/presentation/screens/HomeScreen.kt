@@ -43,6 +43,7 @@ fun HomeScreen(
     val cityUiState by cityViewModel.uiState.collectAsStateWithLifecycle()
     val weatherUiState by weatherViewModel.uiState.collectAsStateWithLifecycle()
     var showCitySheet by rememberSaveable { mutableStateOf(false) }
+    var locationDenied by rememberSaveable { mutableStateOf(false) }
 
     val app = LocalContext.current.applicationContext as ClimatScopeApplication
     val scope = rememberCoroutineScope()
@@ -63,7 +64,8 @@ fun HomeScreen(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         val granted = permissions.values.any { it }
-        if (granted) loadMyLocationWeather() else weatherViewModel.loadWeatherForCity(FALLBACK_CITY)
+        locationDenied = !granted
+        if (granted) loadMyLocationWeather()
     }
 
     // Au premier lancement, demander la position plutôt que charger une ville par défaut.
@@ -89,6 +91,7 @@ fun HomeScreen(
             HomeTopBar(
                 onLocationClick = {
                     if (app.dependencyContainer.locationService.hasLocationPermission()) {
+                        locationDenied = false
                         loadMyLocationWeather()
                     } else {
                         locationPermissionLauncher.launch(LOCATION_PERMISSIONS)
@@ -109,7 +112,10 @@ fun HomeScreen(
                 item {
                     WeatherHero(
                         state = weatherUiState,
-                        onRetry = { weatherViewModel.refreshWeather() }
+                        locationDenied = locationDenied,
+                        onRetry = { weatherViewModel.refreshWeather() },
+                        onAllowLocation = { locationPermissionLauncher.launch(LOCATION_PERMISSIONS) },
+                        onChooseCity = { showCitySheet = true }
                     )
                 }
 
@@ -146,7 +152,10 @@ fun HomeScreen(
 @Composable
 private fun WeatherHero(
     state: WeatherUiState,
-    onRetry: () -> Unit
+    locationDenied: Boolean,
+    onRetry: () -> Unit,
+    onAllowLocation: () -> Unit,
+    onChooseCity: () -> Unit
 ) {
     when (state) {
         is WeatherUiState.Loading -> WeatherLoading()
@@ -159,7 +168,11 @@ private fun WeatherHero(
             cityName = state.cityName,
             onRefresh = onRetry
         )
-        WeatherUiState.Empty -> NoCitySelected()
+        WeatherUiState.Empty -> if (locationDenied) {
+            LocationDenied(onAllowLocation = onAllowLocation, onChooseCity = onChooseCity)
+        } else {
+            NoCitySelected()
+        }
     }
 }
 

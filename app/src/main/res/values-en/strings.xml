@@ -57,6 +57,9 @@
     <string name="error_storage">Could not save your changes.</string>
     <string name="error_unknown">An unexpected error occurred.</string>
 
+    <string name="location_denied_title">Location not allowed</string>
+    <string name="location_denied_message">Allow location to see the weather where you are, or choose a city.</string>
+
     <!-- Accessibility -->
     <string name="content_search">Search</string>
     <string name="content_weather_icon">Weather icon</string>

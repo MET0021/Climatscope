@@ -1,9 +1,15 @@
 package com.myapp.climatscope.presentation.components.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -13,31 +19,83 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.dp
 import com.myapp.climatscope.R
 import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
 import com.myapp.climatscope.presentation.theme.Corners
 import com.myapp.climatscope.presentation.theme.Spacing
-import androidx.compose.foundation.shape.RoundedCornerShape
 
+/** Squelette de la carte météo pendant le chargement (formes statiques, sans animation). */
 @Composable
 fun WeatherLoading(modifier: Modifier = Modifier) {
-    Column(
+    val loadingLabel = stringResource(R.string.weather_loading)
+    val block = MaterialTheme.colorScheme.surfaceVariant
+    Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(Spacing.xl),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .semantics(mergeDescendants = true) { contentDescription = loadingLabel },
+        shape = RoundedCornerShape(Corners.large),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(48.dp),
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(Spacing.m))
-        Text(
-            text = stringResource(R.string.weather_loading),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Column(
+            modifier = Modifier.padding(Spacing.l),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s)
+        ) {
+            Box(Modifier.fillMaxWidth(0.5f).height(24.dp).clip(RoundedCornerShape(Corners.small)).background(block))
+            Box(Modifier.fillMaxWidth(0.3f).height(16.dp).clip(RoundedCornerShape(Corners.small)).background(block))
+            Spacer(modifier = Modifier.height(Spacing.s))
+            Box(Modifier.fillMaxWidth(0.4f).height(64.dp).clip(RoundedCornerShape(Corners.small)).background(block))
+            Box(Modifier.fillMaxWidth(0.6f).height(16.dp).clip(RoundedCornerShape(Corners.small)).background(block))
+        }
+    }
+}
+
+/** La permission de localisation a été refusée : proposer les deux solutions sans charger de ville à l'insu de l'utilisateur. */
+@Composable
+fun LocationDenied(
+    onAllowLocation: () -> Unit,
+    onChooseCity: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(Corners.medium),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Spacing.l),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                imageVector = Icons.Default.LocationOff,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(40.dp)
+            )
+            Spacer(modifier = Modifier.height(Spacing.s))
+            Text(
+                text = stringResource(R.string.location_denied_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = stringResource(R.string.location_denied_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(Spacing.m))
+            Button(onClick = onAllowLocation) {
+                Text(stringResource(R.string.permission_grant))
+            }
+            TextButton(onClick = onChooseCity, modifier = Modifier.heightIn(min = Spacing.minTouchTarget)) {
+                Text(stringResource(R.string.permission_manual))
+            }
+        }
     }
 }
 

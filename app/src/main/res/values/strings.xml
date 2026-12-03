@@ -57,6 +57,9 @@
     <string name="error_storage">Impossible d\'enregistrer les modifications.</string>
     <string name="error_unknown">Une erreur inattendue est survenue.</string>
 
+    <string name="location_denied_title">Position non autorisée</string>
+    <string name="location_denied_message">Autorisez la localisation pour voir la météo de votre position, ou choisissez une ville.</string>
+
     <!-- Accessibilité -->
     <string name="content_search">Rechercher</string>
     <string name="content_weather_icon">Icône météo</string>
