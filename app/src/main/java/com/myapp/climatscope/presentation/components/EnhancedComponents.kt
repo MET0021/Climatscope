@@ -33,62 +33,6 @@ import com.myapp.climatscope.ClimatScopeApplication
 import com.myapp.climatscope.R
 import androidx.compose.ui.res.stringResource
 
-@Composable
-fun WeatherAdviceCard(
-    weather: Weather,
-    modifier: Modifier = Modifier
-) {
-    val advice = getWeatherAdvice(weather)
-    val adviceColor = getAdviceColor(weather)
-
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = adviceColor.copy(alpha = 0.1f)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(adviceColor.copy(alpha = 0.2f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = getAdviceIcon(weather),
-                    contentDescription = null,
-                    tint = adviceColor,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Conseil mét��o",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = advice,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EnhancedCityBottomSheet(
@@ -449,58 +393,6 @@ private fun SmartCitySearchDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-        }
-    }
-}
-
-private fun getWeatherAdvice(weather: Weather): String {
-    return when {
-        weather.temperature < 0 -> "Il fait très froid ! Couvrez-vous bien."
-        weather.temperature < 10 -> "Température fraîche, pensez à prendre une veste."
-        weather.temperature > 30 -> "Il fait chaud ! Restez hydraté et cherchez l'ombre."
-        weather.humidity > 80 -> "Forte humidité, l'air peut sembler lourd."
-        weather.windSpeed > 20 -> "Vent fort, attention aux objets qui peuvent voler."
-        else -> "Conditions météo agréables !"
-    }
-}
-
-private fun getAdviceColor(weather: Weather) = when {
-    weather.temperature < 0 -> Color(0xFF4FC3F7) // Bleu clair pour le froid
-    weather.temperature < 10 -> Color(0xFF81C784) // Vert pour frais
-    weather.temperature > 30 -> Color(0xFFFF8A65) // Orange pour chaud
-    weather.humidity > 80 -> Color(0xFF64B5F6) // Bleu pour humidité
-    weather.windSpeed > 20 -> Color(0xFFAED581) // Vert clair pour vent
-    else -> Color(0xFF4CAF50) // Vert pour normal
-}
-
-private fun getAdviceIcon(weather: Weather) = when {
-    weather.temperature < 0 -> Icons.Default.AcUnit
-    weather.temperature < 10 -> Icons.Default.DeviceThermostat
-    weather.temperature > 30 -> Icons.Default.WbSunny
-    weather.humidity > 80 -> Icons.Default.Opacity
-    weather.windSpeed > 20 -> Icons.Default.Air
-    else -> Icons.Default.CheckCircle
-}
-
-@Preview(showBackground = true)
-@Composable
-fun WeatherAdviceCardPreview() {
-    ClimatScopeTheme {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            WeatherAdviceCard(
-                weather = Weather(
-                    temperature = 35.0,
-                    description = "Ensoleillé",
-                    humidity = 45,
-                    pressure = 1013,
-                    windSpeed = 10.0,
-                    feelsLike = 38.0,
-                    iconUrl = ""
-                )
-            )
         }
     }
 }
