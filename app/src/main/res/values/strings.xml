@@ -1,17 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ClimatScope</string>
-    <string name="createcity_title">New City name ?</string>
-    <string name="createcity_positive">Create city</string>
-    <string name="createcity_negative">Cancel</string>
-    <string name="createcity_cityhint">New York,London.....</string>
-    <string name="menu_create_city">Create City</string>
-    <string name="delete_city_dialog_title">Do you want to delete %1$s?</string>
-    <string name="delete_city_positive">Delete City</string>
-    <string name="delete_city_nagative">Cancel</string>
-    <string name="could_not_create_city">Could not create city</string>
-    <string name="could_not_delete_city">Could not delete %1$s</string>
-    <string name="city_message_delete_info">%1$s has been deleted</string>
-    <string name="weather_temperature_value">%1$d °C</string>
-    <string name="weather_humidity_value">%1$d %%</string>
-    <string name="weather_pressure_value">%1$d hPa</string>
+
+    <!-- Actions -->
+    <string name="action_add">Ajouter</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_refresh">Actualiser</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_clear">Effacer</string>
+    <string name="action_back">Retour</string>
+
+    <!-- Villes -->
+    <string name="cities_title">Mes villes</string>
+    <string name="cities_select_title">Choisir une ville</string>
+    <string name="cities_loading">Chargement des villes…</string>
+    <string name="cities_empty_title">Aucune ville ajoutée</string>
+    <string name="cities_empty_message">Commencez par ajouter votre première ville pour suivre la météo</string>
+    <string name="home_cities_empty_message">Ajoutez vos villes favorites pour suivre leur météo</string>
+    <string name="city_add_title">Ajouter une ville</string>
+    <string name="city_add_message">Entrez le nom de la ville que vous souhaitez ajouter</string>
+    <string name="city_name_label">Nom de la ville</string>
+    <string name="city_name_placeholder">ex : Paris, Londres…</string>
+    <string name="city_name_invalid">Veuillez entrer un nom de ville valide</string>
+    <string name="city_delete_description">Supprimer %1$s</string>
+    <string name="city_tap_to_open">Appuyez pour voir la météo</string>
+    <string name="city_tap_to_select">Appuyez pour sélectionner</string>
+    <plurals name="cities_count">
+        <item quantity="one">%1$d ville ajoutée</item>
+        <item quantity="other">%1$d villes ajoutées</item>
+    </plurals>
+
+    <!-- Recherche -->
+    <string name="search_placeholder">Rechercher une ville…</string>
+    <string name="search_loading">Recherche en cours…</string>
+    <string name="search_no_results">Aucune ville trouvée pour « %1$s »</string>
+    <string name="search_hint">Tapez au moins 2 caractères pour rechercher une ville</string>
+    <string name="search_empty_title">Rechercher une ville</string>
+    <string name="search_empty_message">Trouvez n\'importe quelle ville dans le monde</string>
+
+    <!-- Météo -->
+    <string name="weather_loading">Chargement de la météo…</string>
+    <string name="weather_details">Détails</string>
+    <string name="weather_feels_like">Ressenti %1$d°</string>
+    <string name="weather_humidity">Humidité</string>
+    <string name="weather_pressure">Pression</string>
+    <string name="weather_wind">Vent</string>
+    <string name="location_current">Ma position</string>
+
+    <!-- Erreurs -->
+    <string name="error_title">Erreur</string>
+    <string name="error_loading_title">Erreur de chargement</string>
+    <string name="error_network">Impossible de charger les données. Vérifiez votre connexion internet.</string>
+    <string name="error_missing_api_key">Clé OpenWeather absente ou invalide. Ajoutez-la dans local.properties.</string>
+    <string name="error_not_found">Ville introuvable. Vérifiez l\'orthographe.</string>
+    <string name="error_storage">Impossible d\'enregistrer les modifications.</string>
+    <string name="error_unknown">Une erreur inattendue est survenue.</string>
+
+    <!-- Accessibilité -->
+    <string name="content_search">Rechercher</string>
+    <string name="content_weather_icon">Icône météo</string>
+
+    <!-- Permission de localisation -->
+    <string name="permission_subtitle">Pour vous fournir des informations météo précises</string>
+    <string name="permission_rationale">Nous avons besoin d\'accéder à votre localisation</string>
+    <string name="permission_grant">Autoriser l\'accès à la localisation</string>
+    <string name="permission_manual">Choisir manuellement une ville</string>
 </resources>

@@ -21,6 +21,8 @@ import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
 import com.myapp.climatscope.presentation.viewmodels.WeatherViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.myapp.climatscope.presentation.viewmodels.WeatherUiState
+import com.myapp.climatscope.R
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,12 +44,12 @@ fun WeatherScreen(
                 title = { Text(cityName) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = { viewModel.refreshWeather() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Actualiser")
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.action_refresh))
                     }
                 }
             )
@@ -68,7 +70,7 @@ fun WeatherScreen(
                     modifier = Modifier.fillMaxSize()
                 )
                 is WeatherUiState.Error -> ErrorMessage(
-                    message = state.message,
+                    message = stringResource(state.kind.messageRes),
                     onRetry = { viewModel.loadWeatherForCity(state.cityName) },
                     modifier = Modifier.align(Alignment.Center)
                 )
@@ -90,7 +92,7 @@ private fun WeatherContent(
         // Icône météo
         AsyncImage(
             model = weather.iconUrl,
-            contentDescription = "Icône météo",
+            contentDescription = stringResource(R.string.content_weather_icon),
             modifier = Modifier.size(120.dp)
         )
 
@@ -125,18 +127,18 @@ private fun WeatherDetailsCard(weather: Weather) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Détails",
+                text = stringResource(R.string.weather_details),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium
             )
 
             WeatherDetailRow(
-                label = "Humidité",
+                label = stringResource(R.string.weather_humidity),
                 value = "${weather.humidity}%"
             )
 
             WeatherDetailRow(
-                label = "Pression",
+                label = stringResource(R.string.weather_pressure),
                 value = "${weather.pressure} hPa"
             )
         }
@@ -177,7 +179,7 @@ private fun ErrorMessage(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Erreur",
+            text = stringResource(R.string.error_title),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.error,
             fontWeight = FontWeight.Bold
@@ -195,7 +197,7 @@ private fun ErrorMessage(
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(onClick = onRetry) {
-            Text("Réessayer")
+            Text(stringResource(R.string.action_retry))
         }
     }
 }
@@ -383,8 +385,8 @@ private fun ErrorMessagePreview() {
 private fun WeatherDetailRowPreview() {
     ClimatScopeTheme {
         Column {
-            WeatherDetailRow(label = "Humidité", value = "65%")
-            WeatherDetailRow(label = "Pression", value = "1013 hPa")
+            WeatherDetailRow(label = stringResource(R.string.weather_humidity), value = "65%")
+            WeatherDetailRow(label = stringResource(R.string.weather_pressure), value = "1013 hPa")
             WeatherDetailRow(label = "Température ressentie", value = "28°C")
         }
     }
@@ -408,12 +410,12 @@ private fun WeatherScreenContent(
                 title = { Text(cityName) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = onRefreshClick) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Actualiser")
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.action_refresh))
                     }
                 }
             )

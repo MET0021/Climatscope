@@ -1,5 +1,6 @@
 package com.myapp.climatscope.presentation.viewmodels
 
+import com.myapp.climatscope.presentation.UiErrorKind
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -19,7 +20,7 @@ sealed interface WeatherUiState {
 
     data class Success(val cityName: String, val weather: Weather) : WeatherUiState
 
-    data class Error(val cityName: String, val message: String) : WeatherUiState
+    data class Error(val cityName: String, val kind: UiErrorKind) : WeatherUiState
 }
 
 class WeatherViewModel(
@@ -39,10 +40,7 @@ class WeatherViewModel(
             _uiState.value = result.fold(
                 onSuccess = { weather -> WeatherUiState.Success(cityName, weather) },
                 onFailure = { error ->
-                    WeatherUiState.Error(
-                        cityName = cityName,
-                        message = error.message ?: UNKNOWN_ERROR
-                    )
+                    WeatherUiState.Error(cityName = cityName, kind = UiErrorKind.from(error))
                 }
             )
         }
@@ -73,10 +71,6 @@ class WeatherViewModel(
         is WeatherUiState.Loading -> state.cityName
         is WeatherUiState.Success -> state.cityName
         is WeatherUiState.Error -> state.cityName
-    }
-
-    private companion object {
-        const val UNKNOWN_ERROR = "Erreur lors du chargement de la météo"
     }
 }
 

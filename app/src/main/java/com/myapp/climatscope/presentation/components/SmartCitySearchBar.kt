@@ -30,6 +30,8 @@ import com.myapp.climatscope.presentation.viewmodels.CitySearchViewModel
 import kotlinx.coroutines.delay
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.myapp.climatscope.presentation.viewmodels.CitySearchUiState
+import com.myapp.climatscope.R
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,7 +99,7 @@ fun SmartCitySearchBar(
                 horizontalArrangement = Arrangement.End
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text("Annuler")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
 
@@ -132,11 +134,11 @@ private fun SearchTextField(
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        label = { Text("Rechercher une ville...") },
+        label = { Text(stringResource(R.string.search_placeholder)) },
         leadingIcon = {
             Icon(
                 imageVector = Icons.Default.Search,
-                contentDescription = "Rechercher"
+                contentDescription = stringResource(R.string.content_search)
             )
         },
         trailingIcon = {
@@ -144,7 +146,7 @@ private fun SearchTextField(
                 IconButton(onClick = onClear) {
                     Icon(
                         imageVector = Icons.Default.Clear,
-                        contentDescription = "Effacer"
+                        contentDescription = stringResource(R.string.action_clear)
                     )
                 }
             }
@@ -172,7 +174,7 @@ private fun SearchResultsContent(
         when (val state = searchState) {
             CitySearchUiState.Loading -> LoadingSearchResults()
 
-            is CitySearchUiState.Error -> ErrorSearchResults(error = state.message)
+            is CitySearchUiState.Error -> ErrorSearchResults(error = stringResource(state.kind.messageRes))
 
             CitySearchUiState.Empty -> NoResultsFound(searchQuery = searchQuery)
 
@@ -203,7 +205,7 @@ private fun LoadingSearchResults() {
                 strokeWidth = 2.dp
             )
             Text(
-                text = "Recherche en cours...",
+                text = stringResource(R.string.search_loading),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -262,7 +264,7 @@ private fun NoResultsFound(searchQuery: String) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Aucune ville trouvée pour \"$searchQuery\"",
+                text = stringResource(R.string.search_no_results, searchQuery),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -292,7 +294,7 @@ private fun SearchInstructions() {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Tapez au moins 2 caractères pour rechercher une ville",
+                text = stringResource(R.string.search_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

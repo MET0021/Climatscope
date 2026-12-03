@@ -20,7 +20,7 @@ class WeatherRemoteDataSource(
                     } ?: Result.failure(Exception("Empty response body"))
                 } else {
                     Log.e("WeatherAPI", "API Error: ${response.code()} - ${response.message()}")
-                    Result.failure(Exception("API Error: ${response.code()} - ${response.message()}"))
+                    Result.failure(HttpApiException(response.code(), "API Error: ${response.code()} - ${response.message()}"))
                 }
             } catch (e: Exception) {
                 Log.e("WeatherAPI", "Exception: ${e.message}", e)
@@ -40,7 +40,7 @@ class WeatherRemoteDataSource(
                     } ?: Result.failure(Exception("Empty response body"))
                 } else {
                     Log.e("WeatherAPI", "API Error: ${response.code()} - ${response.message()}")
-                    Result.failure(Exception("API Error: ${response.code()} - ${response.message()}"))
+                    Result.failure(HttpApiException(response.code(), "API Error: ${response.code()} - ${response.message()}"))
                 }
             } catch (e: Exception) {
                 Log.e("WeatherAPI", "Exception: ${e.message}", e)
@@ -60,7 +60,7 @@ class WeatherRemoteDataSource(
                     } ?: Result.failure(Exception("Empty response body"))
                 } else {
                     Log.e("WeatherAPI", "Search Cities Error: ${response.code()} - ${response.message()}")
-                    Result.failure(Exception("API Error: ${response.code()} - ${response.message()}"))
+                    Result.failure(HttpApiException(response.code(), "API Error: ${response.code()} - ${response.message()}"))
                 }
             } catch (e: Exception) {
                 Log.e("WeatherAPI", "Search Cities Exception: ${e.message}", e)
@@ -90,7 +90,7 @@ class WeatherRemoteDataSource(
                     } ?: Result.failure(Exception("Empty response body"))
                 } else {
                     Log.e("WeatherAPI", "Reverse Geocoding Error: ${response.code()} - ${response.message()}")
-                    Result.failure(Exception("API Error: ${response.code()} - ${response.message()}"))
+                    Result.failure(HttpApiException(response.code(), "API Error: ${response.code()} - ${response.message()}"))
                 }
             } catch (e: Exception) {
                 Log.e("WeatherAPI", "Reverse Geocoding Exception: ${e.message}", e)

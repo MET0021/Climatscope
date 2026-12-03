@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.sp
 import com.myapp.climatscope.ClimatScopeApplication
 import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
 import kotlinx.coroutines.launch
+import com.myapp.climatscope.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun LocationPermissionScreen(
@@ -76,7 +78,7 @@ fun LocationPermissionScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         Text(
-            text = "ClimaSense",
+            text = stringResource(R.string.app_name),
             fontSize = 32.sp,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.primary,
@@ -86,7 +88,7 @@ fun LocationPermissionScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Pour vous fournir des informations météo précises",
+            text = stringResource(R.string.permission_subtitle),
             fontSize = 18.sp,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
@@ -95,7 +97,7 @@ fun LocationPermissionScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Nous avons besoin d'accéder à votre localisation",
+            text = stringResource(R.string.permission_rationale),
             fontSize = 16.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -121,7 +123,7 @@ fun LocationPermissionScreen(
             )
         ) {
             Text(
-                text = "Autoriser l'accès à la localisation",
+                text = stringResource(R.string.permission_grant),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -134,7 +136,7 @@ fun LocationPermissionScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "Choisir manuellement une ville",
+                text = stringResource(R.string.permission_manual),
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

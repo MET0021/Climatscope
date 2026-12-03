@@ -1,5 +1,6 @@
 package com.myapp.climatscope.presentation.viewmodels
 
+import com.myapp.climatscope.presentation.UiErrorKind
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -21,7 +22,7 @@ sealed interface CitySearchUiState {
 
     data object Empty : CitySearchUiState
 
-    data class Error(val message: String) : CitySearchUiState
+    data class Error(val kind: UiErrorKind) : CitySearchUiState
 }
 
 class CitySearchViewModel(
@@ -45,7 +46,7 @@ class CitySearchViewModel(
                 onSuccess = { cities ->
                     if (cities.isEmpty()) CitySearchUiState.Empty else CitySearchUiState.Success(cities)
                 },
-                onFailure = { CitySearchUiState.Error(it.message ?: SEARCH_ERROR) }
+                onFailure = { CitySearchUiState.Error(UiErrorKind.from(it)) }
             )
         }
     }
@@ -56,7 +57,6 @@ class CitySearchViewModel(
 
     private companion object {
         const val MIN_QUERY_LENGTH = 2
-        const val SEARCH_ERROR = "Erreur de recherche"
     }
 }
 

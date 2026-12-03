@@ -24,6 +24,8 @@ import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
 import com.myapp.climatscope.presentation.viewmodels.CityViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.myapp.climatscope.presentation.viewmodels.CitiesUiState
+import com.myapp.climatscope.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 private fun CityLoadError(message: String, onRetry: () -> Unit) {
@@ -33,7 +35,7 @@ private fun CityLoadError(message: String, onRetry: () -> Unit) {
         modifier = Modifier.padding(24.dp)
     ) {
         Text(text = message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-        Button(onClick = onRetry) { Text("Réessayer") }
+        Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
     }
 }
 
@@ -56,7 +58,7 @@ fun CitySelectionScreen(
         TopAppBar(
             title = {
                 Text(
-                    text = "Choisir une ville",
+                    text = stringResource(R.string.cities_select_title),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -65,7 +67,7 @@ fun CitySelectionScreen(
                 IconButton(onClick = onBackPressed) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Retour"
+                        contentDescription = stringResource(R.string.action_back)
                     )
                 }
             },
@@ -73,7 +75,7 @@ fun CitySelectionScreen(
                 IconButton(onClick = { showAddDialog = true }) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "Ajouter ville"
+                        contentDescription = stringResource(R.string.city_add_title)
                     )
                 }
             },
@@ -97,7 +99,7 @@ fun CitySelectionScreen(
                 contentAlignment = Alignment.Center
             ) {
                 CityLoadError(
-                    message = state.message,
+                    message = stringResource(state.kind.messageRes),
                     onRetry = { cityViewModel.loadCities() }
                 )
             }
@@ -178,7 +180,7 @@ private fun CityCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Appuyez pour sélectionner",
+                        text = stringResource(R.string.city_tap_to_select),
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -193,7 +195,7 @@ private fun CityCard(
             ) {
                 Icon(
                     Icons.Default.Delete,
-                    contentDescription = "Supprimer ${city.name}",
+                    contentDescription = stringResource(R.string.city_delete_description, city.name),
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -222,7 +224,7 @@ private fun EmptyStateContent(
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "Aucune ville ajoutée",
+            text = stringResource(R.string.cities_empty_title),
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -232,7 +234,7 @@ private fun EmptyStateContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Commencez par ajouter votre première ville pour suivre la météo",
+            text = stringResource(R.string.cities_empty_message),
             fontSize = 16.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -250,7 +252,7 @@ private fun EmptyStateContent(
             Icon(Icons.Default.Add, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Ajouter une ville",
+                text = stringResource(R.string.city_add_title),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -270,7 +272,7 @@ private fun AddCityDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Ajouter une ville",
+                text = stringResource(R.string.city_add_title),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -278,7 +280,7 @@ private fun AddCityDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Entrez le nom de la ville que vous souhaitez ajouter",
+                    text = stringResource(R.string.city_add_message),
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -289,12 +291,12 @@ private fun AddCityDialog(
                         cityName = it
                         isError = false
                     },
-                    label = { Text("Nom de la ville") },
-                    placeholder = { Text("ex: Paris, Londres...") },
+                    label = { Text(stringResource(R.string.city_name_label)) },
+                    placeholder = { Text(stringResource(R.string.city_name_placeholder)) },
                     singleLine = true,
                     isError = isError,
                     supportingText = if (isError) {
-                        { Text("Veuillez entrer un nom de ville valide") }
+                        { Text(stringResource(R.string.city_name_invalid)) }
                     } else null,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -311,12 +313,12 @@ private fun AddCityDialog(
                 },
                 enabled = cityName.isNotBlank()
             ) {
-                Text("Ajouter")
+                Text(stringResource(R.string.action_add))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Annuler")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

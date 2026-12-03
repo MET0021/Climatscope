@@ -1,5 +1,6 @@
 package com.myapp.climatscope.presentation.viewmodels
 
+import com.myapp.climatscope.presentation.UiErrorKind
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -21,7 +22,7 @@ sealed interface CitiesUiState {
 
     data object Empty : CitiesUiState
 
-    data class Error(val message: String) : CitiesUiState
+    data class Error(val kind: UiErrorKind) : CitiesUiState
 }
 
 class CityViewModel(
@@ -42,7 +43,7 @@ class CityViewModel(
             _uiState.value = CitiesUiState.Loading
             _uiState.value = runCatching { getAllCitiesUseCase() }.fold(
                 onSuccess = { cities -> if (cities.isEmpty()) CitiesUiState.Empty else CitiesUiState.Success(cities) },
-                onFailure = { CitiesUiState.Error(it.message ?: LOAD_ERROR) }
+                onFailure = { CitiesUiState.Error(UiErrorKind.from(it)) }
             )
         }
     }
@@ -50,20 +51,20 @@ class CityViewModel(
     fun createCity(cityName: String) {
         if (cityName.isBlank()) return
         mutate(
-            errorMessage = CREATE_ERROR,
+            errorMessage = UiErrorKind.Storage,
             action = { createCityUseCase(cityName.trim()) }
         )
     }
 
     fun deleteCity(city: City) {
         mutate(
-            errorMessage = DELETE_ERROR,
+            errorMessage = UiErrorKind.Storage,
             action = { deleteCityUseCase(city) }
         )
     }
 
     /** Exécute une modification puis recharge la liste ; en cas d'échec, passe en erreur. */
-    private fun mutate(errorMessage: String, action: suspend () -> Boolean) {
+    private fun mutate(errorMessage: UiErrorKind, action: suspend () -> Boolean) {
         viewModelScope.launch {
             _uiState.value = CitiesUiState.Success(currentCities(), isUpdating = true)
             val success = runCatching { action() }.getOrDefault(false)
@@ -78,12 +79,6 @@ class CityViewModel(
     private fun currentCities(): List<City> = when (val state = _uiState.value) {
         is CitiesUiState.Success -> state.cities
         else -> emptyList()
-    }
-
-    private companion object {
-        const val LOAD_ERROR = "Erreur lors du chargement des villes"
-        const val CREATE_ERROR = "Erreur lors de la création de la ville"
-        const val DELETE_ERROR = "Erreur lors de la suppression de la ville"
     }
 }
 

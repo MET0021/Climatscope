@@ -30,6 +30,8 @@ import com.myapp.climatscope.presentation.theme.ClimatScopeTheme
 import com.myapp.climatscope.data.remote.GeocodingResponse
 import com.myapp.climatscope.presentation.viewmodels.CitySearchViewModel
 import com.myapp.climatscope.ClimatScopeApplication
+import com.myapp.climatscope.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun WeatherAdviceCard(
@@ -134,13 +136,13 @@ fun EnhancedCityBottomSheet(
             ) {
                 Column {
                     Text(
-                        text = "Mes villes",
+                        text = stringResource(R.string.cities_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "${cities.size} ville${if (cities.size > 1) "s" else ""} ajoutée${if (cities.size > 1) "s" else ""}",
+                        text = LocalContext.current.resources.getQuantityString(R.plurals.cities_count, cities.size, cities.size),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -155,7 +157,7 @@ fun EnhancedCityBottomSheet(
                 ) {
                     Icon(
                         Icons.Default.Add,
-                        contentDescription = "Ajouter une ville",
+                        contentDescription = stringResource(R.string.city_add_title),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -179,7 +181,7 @@ fun EnhancedCityBottomSheet(
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                text = "Chargement des villes...",
+                                text = stringResource(R.string.cities_loading),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -270,7 +272,7 @@ private fun EnhancedCityItem(
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "Appuyez pour voir la météo",
+                        text = stringResource(R.string.city_tap_to_open),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -285,7 +287,7 @@ private fun EnhancedCityItem(
             ) {
                 Icon(
                     Icons.Default.Delete,
-                    contentDescription = "Supprimer",
+                    contentDescription = stringResource(R.string.action_delete),
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -344,7 +346,7 @@ private fun EnhancedCityItemBottomSheet(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Touchez pour voir la météo",
+                        text = stringResource(R.string.city_tap_to_open),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -362,7 +364,7 @@ private fun EnhancedCityItemBottomSheet(
                 ) {
                     Icon(
                         Icons.Default.Delete,
-                        contentDescription = "Supprimer ${city.name}",
+                        contentDescription = stringResource(R.string.city_delete_description, city.name),
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -425,12 +427,12 @@ private fun SmartCitySearchDialog(
                 ) {
                     Column {
                         Text(
-                            text = "Rechercher une ville",
+                            text = stringResource(R.string.search_empty_title),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Trouvez n'importe quelle ville dans le monde",
+                            text = stringResource(R.string.search_empty_message),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

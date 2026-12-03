@@ -16,7 +16,7 @@ import com.myapp.climatscope.presentation.viewmodels.CityViewModelFactory
 import com.myapp.climatscope.presentation.viewmodels.WeatherViewModelFactory
 import com.myapp.climatscope.presentation.viewmodels.CitySearchViewModelFactory
 import android.util.Log
-import java.io.IOException
+import com.myapp.climatscope.data.remote.MissingApiKeyException
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.HttpUrl
@@ -33,7 +33,7 @@ class DependencyContainer(private val context: Context) {
         .addInterceptor { chain ->
             // Message explicite plutôt qu'une erreur 401 opaque si la clé n'est pas configurée
             if (apiKey.isBlank()) {
-                throw IOException(MISSING_API_KEY_MESSAGE)
+                throw MissingApiKeyException()
             }
             chain.proceed(chain.request())
         }
@@ -109,6 +109,3 @@ private fun redactedLoggingInterceptor() = Interceptor { chain ->
     Log.d(HTTP_LOG_TAG, "<-- ${response.code} ${request.url.redacted()}")
     response
 }
-
-private const val MISSING_API_KEY_MESSAGE =
-    "Clé OpenWeather absente : ajoutez OPENWEATHER_API_KEY dans local.properties (voir local.properties.example)."

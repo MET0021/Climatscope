@@ -35,6 +35,8 @@ import com.myapp.climatscope.presentation.viewmodels.WeatherUiState
 import com.myapp.climatscope.presentation.viewmodels.CityViewModel
 import com.myapp.climatscope.presentation.viewmodels.WeatherViewModel
 import kotlinx.coroutines.launch
+import com.myapp.climatscope.R
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -163,7 +165,7 @@ fun HomeScreen(
                     is WeatherUiState.Loading -> LoadingCard()
 
                     is WeatherUiState.Error -> ErrorCard(
-                        errorMessage = state.message,
+                        errorMessage = stringResource(state.kind.messageRes),
                         onRetry = { weatherViewModel.loadWeatherForCity(state.cityName) }
                     )
 
@@ -227,7 +229,7 @@ private fun TopBar(
     TopAppBar(
         title = {
             Text(
-                text = "ClimatScope",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -236,14 +238,14 @@ private fun TopBar(
             IconButton(onClick = onLocationClick) {
                 Icon(
                     imageVector = Icons.Default.MyLocation,
-                    contentDescription = "Ma position",
+                    contentDescription = stringResource(R.string.location_current),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
             IconButton(onClick = onCitiesClick) {
                 Icon(
                     imageVector = Icons.Default.Menu,
-                    contentDescription = "Mes villes"
+                    contentDescription = stringResource(R.string.cities_title)
                 )
             }
         },
@@ -268,7 +270,7 @@ private fun LoadingCard() {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Chargement de la météo...",
+            text = stringResource(R.string.weather_loading),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -277,7 +279,7 @@ private fun LoadingCard() {
 
 @Composable
 private fun ErrorCard(
-    errorMessage: String?,
+    errorMessage: String,
     onRetry: () -> Unit
 ) {
     Card(
@@ -301,13 +303,13 @@ private fun ErrorCard(
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Erreur de chargement",
+                text = stringResource(R.string.error_loading_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
             Text(
-                text = errorMessage ?: "Erreur inconnue",
+                text = errorMessage,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onErrorContainer,
                 textAlign = TextAlign.Center
@@ -321,7 +323,7 @@ private fun ErrorCard(
             ) {
                 Icon(Icons.Default.Refresh, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Réessayer")
+                Text(stringResource(R.string.action_retry))
             }
         }
     }
@@ -367,7 +369,7 @@ private fun WeatherCard(
                 IconButton(onClick = onRefresh) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Actualiser"
+                        contentDescription = stringResource(R.string.action_refresh)
                     )
                 }
             }
@@ -382,7 +384,7 @@ private fun WeatherCard(
             )
 
             Text(
-                text = "Ressenti ${weather.feelsLike.toInt()}°",
+                text = stringResource(R.string.weather_feels_like, weather.feelsLike.toInt()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -400,21 +402,21 @@ private fun WeatherIndicators(
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         WeatherIndicatorCard(
-            title = "Humidité",
+            title = stringResource(R.string.weather_humidity),
             value = "${weather.humidity}%",
             icon = Icons.Default.Opacity,
             modifier = Modifier.weight(1f)
         )
 
         WeatherIndicatorCard(
-            title = "Pression",
+            title = stringResource(R.string.weather_pressure),
             value = "${weather.pressure} hPa",
             icon = Icons.Default.BarChart,
             modifier = Modifier.weight(1f)
         )
 
         WeatherIndicatorCard(
-            title = "Vent",
+            title = stringResource(R.string.weather_wind),
             value = "${weather.windSpeed.toInt()} km/h",
             icon = Icons.Default.Air,
             modifier = Modifier.weight(1f)
@@ -478,7 +480,7 @@ private fun CitiesSection(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Mes villes",
+                text = stringResource(R.string.cities_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -486,7 +488,7 @@ private fun CitiesSection(
             TextButton(onClick = onAddCityClick) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Ajouter")
+                Text(stringResource(R.string.action_add))
             }
         }
 
@@ -534,14 +536,14 @@ private fun EmptyStateCard() {
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = "Aucune ville ajoutée",
+                text = stringResource(R.string.cities_empty_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center
             )
 
             Text(
-                text = "Ajoutez vos villes favorites pour suivre leur météo",
+                text = stringResource(R.string.home_cities_empty_message),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
