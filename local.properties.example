@@ -1,0 +1,4 @@
+# Copiez ce fichier en local.properties (non versionné) et renseignez votre clé.
+# Clé gratuite : https://openweathermap.org/api
+sdk.dir=/chemin/vers/Android/Sdk
+OPENWEATHER_API_KEY=votre_cle_api_openweather

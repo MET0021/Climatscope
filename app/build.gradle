@@ -26,10 +26,14 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        // Lecture sécurisée de la clé API depuis local.properties
-        Properties properties = new Properties()
-        properties.load(project.rootProject.file("local.properties").newDataInputStream())
-        buildConfigField "String", "OPENWEATHER_API_KEY", "\"${properties.getProperty("OPENWEATHER_API_KEY", "")}\""
+        // Clé API lue depuis local.properties (voir local.properties.example).
+        // Le build ne échoue pas si le fichier est absent : l'app affiche alors un message clair.
+        Properties localProperties = new Properties()
+        File localPropertiesFile = rootProject.file("local.properties")
+        if (localPropertiesFile.exists()) {
+            localPropertiesFile.withInputStream { localProperties.load(it) }
+        }
+        buildConfigField "String", "OPENWEATHER_API_KEY", "\"${localProperties.getProperty("OPENWEATHER_API_KEY", "")}\""
     }
 
     buildTypes {

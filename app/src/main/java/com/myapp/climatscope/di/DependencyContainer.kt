@@ -15,6 +15,7 @@ import com.myapp.climatscope.domain.usecases.*
 import com.myapp.climatscope.presentation.viewmodels.CityViewModelFactory
 import com.myapp.climatscope.presentation.viewmodels.WeatherViewModelFactory
 import com.myapp.climatscope.presentation.viewmodels.CitySearchViewModelFactory
+import java.io.IOException
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -27,6 +28,13 @@ class DependencyContainer(private val context: Context) {
 
     // Network
     private val httpClient = OkHttpClient.Builder()
+        .addInterceptor { chain ->
+            // Message explicite plutôt qu'une erreur 401 opaque si la clé n'est pas configurée
+            if (apiKey.isBlank()) {
+                throw IOException(MISSING_API_KEY_MESSAGE)
+            }
+            chain.proceed(chain.request())
+        }
         .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
         .build()
 
@@ -83,3 +91,6 @@ class DependencyContainer(private val context: Context) {
         return getCityNameByLocationUseCase
     }
 }
+
+private const val MISSING_API_KEY_MESSAGE =
+    "Clé OpenWeather absente : ajoutez OPENWEATHER_API_KEY dans local.properties (voir local.properties.example)."
